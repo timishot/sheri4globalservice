@@ -13,16 +13,50 @@ export default function ContactPage() {
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
+    const [error, setError] = useState("");
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmitting(true);
+        setError("");
 
-        // Simulate form submission
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        try {
+            // Replace with your Formspree form ID
+            const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE; // Get this from formspree.io
+            const response = await fetch(`https://formspree.io/f/${formspreeId}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    name: formData.name,
+                    email: formData.email,
+                    company: formData.company,
+                    service: formData.service,
+                    message: formData.message,
+                    _subject: `New Contact Form Submission from ${formData.name}`,
+                }),
+            });
 
-        setIsSubmitting(false);
-        setSubmitted(true);
+            if (response.ok) {
+                setSubmitted(true);
+                setFormData({
+                    name: "",
+                    email: "",
+                    company: "",
+                    service: "",
+                    message: "",
+                });
+            } else {
+                const data = await response.json();
+                setError(data.error || "Failed to send message. Please try again.");
+            }
+        } catch (error) {
+            setError("Network error. Please check your connection and try again.");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -89,6 +123,12 @@ export default function ContactPage() {
 
                         {/* Contact Form */}
                         <div className="lg:col-span-2">
+                            {error && (
+                                <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
+                                    {error}
+                                </div>
+                            )}
+
                             <form onSubmit={handleSubmit} className="space-y-6">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
