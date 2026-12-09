@@ -76,4 +76,37 @@
   .btn-outline-dark {
     @apply border border-secondary/30 text-secondary hover:bg-secondary hover:text-white;
   }
+
+  /* ---------- admin ---------- */
+  .admin-input {
+    @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20;
+  }
+  .admin-label {
+    @apply mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500;
+  }
+  .admin-card {
+    @apply rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200;
+  }
+  .btn-sm {
+    @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-xs font-semibold transition-colors;
+  }
+}
+
+/* Paper preview of invoices / delivery notes (kept close to the printed layout). */
+@layer components {
+  .doc-paper {
+    @apply mx-auto bg-white text-black shadow-lg;
+    width: 794px; /* A4 at 96dpi */
+    min-height: 1123px;
+    padding: 56px 64px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+  }
+  .doc-paper table {
+    @apply w-full border-collapse;
+  }
+  .doc-paper td,
+  .doc-paper th {
+    @apply border border-black px-2 py-1 align-top;
+  }
 }

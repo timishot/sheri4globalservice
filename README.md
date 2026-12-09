@@ -35,3 +35,31 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 # sheri4globalservice
+
+## Admin back office (invoices & delivery notes)
+
+Signed-in staff can create, edit, duplicate and export (PDF / Word) invoices and
+delivery notes for **Rotak Global Logistics** and **Sheri4 Logistics** at `/admin`.
+
+### Setup on the server
+
+1. Use Node.js **22.13 or newer** (the database uses Node's built-in SQLite).
+2. Copy `.env.example` to `.env.local` and set `ADMIN_USERNAME`, `ADMIN_PASSWORD`
+   and `ADMIN_SESSION_SECRET` (see the file for how to generate the secret).
+3. Optionally set `ADMIN_DATA_DIR` to a folder outside the deploy directory.
+4. `npm ci && npm run build && npm start` (run behind a process manager such as pm2
+   or systemd, and a reverse proxy such as nginx with HTTPS).
+5. Sign in at `/admin` and fill in each company's bank details in **Settings**.
+
+### admin.yourdomain.com
+
+Requests whose host starts with `admin.` are served from `/admin` automatically
+(see `proxy.ts`). Point an `admin` DNS record at the server and add the subdomain
+to the reverse proxy / HTTPS certificate. Make sure the proxy forwards the
+original `Host` and sets `X-Forwarded-For` (used to limit failed logins).
+
+### Backups
+
+All documents and settings live in one file: `data/admin.sqlite` (or
+`$ADMIN_DATA_DIR/admin.sqlite`). Back it up regularly, for example with a nightly
+`sqlite3 admin.sqlite ".backup '/backups/admin-$(date +%F).sqlite'"`.

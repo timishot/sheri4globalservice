@@ -13,6 +13,9 @@ export const siteConfig = {
     url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.sheri4globalservice.com",
 };
 
+export const siteDescription =
+    "Ship agency, husbandry, PPE & technical supply, marine fuel and marine survey services in Port Harcourt and across Nigerian ports. 24/7 operations desk.";
+
 export const telHref = (phone: string) => `tel:${phone.replace(/\s+/g, "")}`;
 
 export const navigation = [
