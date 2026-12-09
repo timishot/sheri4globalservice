@@ -1,24 +1,18 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
-
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #20549D;
-  --color-primary-dark: #19417A;
-  --color-secondary: #0F2748;
-  --color-accent: #E9EFF7;
-  --color-gray-50: #F9FAFB;
-  --color-gray-100: #F3F4F6;
-  --color-gray-200: #E5E7EB;
-  --color-gray-300: #D1D5DB;
-  --color-gray-400: #9CA3AF;
-  --color-gray-500: #6B7280;
-  --color-gray-600: #4B5563;
-  --color-gray-700: #374151;
-  --color-gray-800: #1F2937;
-  --color-gray-900: #111827;
+  /* Brand */
+  --color-primary: #1f56a8;
+  --color-primary-dark: #17427f;
+  --color-secondary: #0a1f3d; /* deep navy */
+  --color-navy-900: #061426;
+  --color-accent: #e9eff7; /* light tint used for soft backgrounds */
+  --color-gold: #f2a516; /* call-to-action highlight */
+  --color-gold-dark: #d48c05;
+}
 
-  --font-outfit: 'Outfit', sans-serif;
+@theme inline {
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -27,11 +21,11 @@
   }
 
   body {
-    @apply font-[--font-outfit] text-gray-800 bg-white;
+    @apply text-slate-700 bg-white;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-semibold;
+    @apply font-semibold text-secondary tracking-tight;
   }
 }
 
@@ -41,22 +35,45 @@
   }
 
   .section-padding {
-    @apply py-16 md:py-24;
+    @apply py-20 md:py-28;
   }
 
   .heading-1 {
-    @apply text-4xl md:text-5xl lg:text-6xl font-bold leading-tight;
+    @apply text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.08];
   }
 
   .heading-2 {
-    @apply text-3xl md:text-4xl font-bold leading-tight;
+    @apply text-3xl md:text-4xl lg:text-[2.75rem] font-bold leading-tight;
   }
 
   .heading-3 {
     @apply text-2xl md:text-3xl font-semibold leading-tight;
   }
 
-  .heading-4 {
-    @apply text-xl md:text-2xl font-semibold;
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply block h-0.5 w-8 bg-gold;
+  }
+  .eyebrow-light {
+    @apply text-gold;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-6 py-3.5 text-sm font-semibold uppercase tracking-wider transition-colors duration-200;
+  }
+  .btn-gold {
+    @apply bg-gold text-secondary hover:bg-gold-dark;
+  }
+  .btn-primary {
+    @apply bg-primary text-white hover:bg-primary-dark;
+  }
+  .btn-outline-light {
+    @apply border border-white/60 text-white hover:bg-white hover:text-secondary;
+  }
+  .btn-outline-dark {
+    @apply border border-secondary/30 text-secondary hover:bg-secondary hover:text-white;
   }
 }

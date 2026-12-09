@@ -1,87 +1,104 @@
 import Image from "next/image";
-import { coreValues } from "@/constants";
+import { Award, Compass, Eye, Lightbulb, ShieldCheck, Target } from "lucide-react";
+import { coreValues, stats } from "@/constants";
+import PageHero from "@/components/shared/PageHero";
+import CtaBand from "@/components/shared/CtaBand";
+
+const valueIcons = [Award, Compass, Lightbulb, ShieldCheck];
 
 export default function AboutPage() {
     return (
         <>
-            {/* Hero Section */}
-            <section className="bg-accent pt-32 pb-16">
-                <div className="container-custom text-center">
-                    <h1 className="heading-1 text-primary mb-4">About Sheri4GlobalService</h1>
-                    <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-                        Over a Decade of Seamless Maritime Support
-                    </p>
-                </div>
-            </section>
+            <PageHero
+                eyebrow="About Us"
+                title="Over a Decade of Seamless Maritime Support"
+                description="From a specialized port agency to a full-service maritime solutions firm, built on understanding the critical nature of time and safety at sea."
+                image="/assets/images/about-ship.jpg"
+                crumbs={[{ name: "About Us" }]}
+            />
 
-            {/* Introduction */}
-            <section className="section-padding relative bg-cover bg-center bg-no-repeat"
-                     style={{
-                         backgroundImage: "url('/assets/images/about-ship.jpg')",
-                         backgroundColor: "rgba(0, 0, 0, 0.6)",
-                         backgroundBlendMode: "overlay"
-                     }}
-            >
-                {/* Dark Overlay for better text readability */}
-                <div className="absolute inset-0 bg-black/60"></div>
-
-                <div className="relative z-10 container-custom">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                        <div className="text-white">
-                            <h2 className="heading-3 text-white mb-6">Over a Decade of Seamless Support</h2>
-                            <p className="text-white/90 leading-relaxed mb-4">
-                                Since our founding, Sheri4GlobalService has grown from a specialized port agency
-                                into a full-service maritime solutions firm. Our success is built on a simple
-                                philosophy: understanding the critical nature of time and safety in the maritime industry.
-                            </p>
-                            <p className="text-white/90 leading-relaxed">
-                                We integrate essential port husbandry with technical expertise and logistical efficiency,
-                                ensuring your vessels and cargo move without delay.
-                            </p>
-                        </div>
-                        <div className="hidden lg:block">
-                            {/* Empty div to maintain grid layout - content is now on the left */}
-                        </div>
+            {/* Story */}
+            <section className="section-padding">
+                <div className="container-custom grid grid-cols-1 items-center gap-14 lg:grid-cols-2">
+                    <div>
+                        <p className="eyebrow mb-4">Our story</p>
+                        <h2 className="heading-2">Local expertise. Global standards.</h2>
+                        <p className="mt-6 leading-relaxed text-slate-600">
+                            Since our founding, Sheri4GlobalService has grown from a specialized port agency
+                            into a full-service maritime solutions firm. Our success is built on a simple
+                            philosophy: understanding the critical nature of time and safety in the maritime industry.
+                        </p>
+                        <p className="mt-4 leading-relaxed text-slate-600">
+                            We integrate essential port husbandry with technical expertise and logistical efficiency,
+                            ensuring your vessels and cargo move without delay.
+                        </p>
+                        <dl className="mt-10 grid grid-cols-2 gap-6">
+                            {stats.slice(0, 2).map((stat) => (
+                                <div key={stat.label} className="border-l-4 border-gold pl-4">
+                                    <dt className="text-sm text-slate-500">{stat.label}</dt>
+                                    <dd className="text-3xl font-bold text-primary">{stat.value}</dd>
+                                </div>
+                            ))}
+                        </dl>
                     </div>
-                </div>
-            </section>
-
-            {/* Core Values */}
-            <section className="section-padding bg-gray-50">
-                <div className="container-custom">
-                    <h2 className="heading-2 text-center mb-12">Our Core Values</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                        {coreValues.map((value, index) => (
-                            <div key={index} className="bg-white rounded-xl p-6 shadow-sm">
-                                <h3 className="text-xl font-semibold text-primary mb-3">{value.title}</h3>
-                                <p className="text-gray-600">{value.description}</p>
-                            </div>
-                        ))}
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="relative mt-10 aspect-[3/4] overflow-hidden rounded-lg">
+                            <Image src="/assets/images/ship-agency.jpg" alt="Ship agency operations" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
+                        </div>
+                        <div className="relative aspect-[3/4] overflow-hidden rounded-lg">
+                            <Image src="/assets/images/consultancy-survey.jpg" alt="Marine survey" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
+                        </div>
                     </div>
                 </div>
             </section>
 
             {/* Mission & Vision */}
-            <section className="section-padding bg-white">
-                <div className="container-custom">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div className="bg-accent rounded-xl p-8">
-                            <h3 className="text-2xl font-semibold text-primary mb-4">Our Mission</h3>
-                            <p className="text-gray-700 leading-relaxed">
-                                To deliver exceptional maritime solutions that ensure the safety, efficiency,
-                                and success of our clients' operations through unwavering commitment to excellence.
-                            </p>
-                        </div>
-                        <div className="bg-accent rounded-xl p-8">
-                            <h3 className="text-2xl font-semibold text-primary mb-4">Our Vision</h3>
-                            <p className="text-gray-700 leading-relaxed">
-                                To be the preferred maritime partner in West Africa, recognized for our technical
-                                expertise, operational excellence, and commitment to safety and sustainability.
-                            </p>
-                        </div>
+            <section className="bg-secondary section-padding">
+                <div className="container-custom grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div className="rounded-lg border border-white/10 bg-white/5 p-10">
+                        <Target className="h-10 w-10 text-gold" />
+                        <h3 className="mt-6 text-2xl font-semibold text-white">Our Mission</h3>
+                        <p className="mt-4 leading-relaxed text-white/70">
+                            To deliver exceptional maritime solutions that ensure the safety, efficiency,
+                            and success of our clients&apos; operations through unwavering commitment to excellence.
+                        </p>
+                    </div>
+                    <div className="rounded-lg border border-white/10 bg-white/5 p-10">
+                        <Eye className="h-10 w-10 text-gold" />
+                        <h3 className="mt-6 text-2xl font-semibold text-white">Our Vision</h3>
+                        <p className="mt-4 leading-relaxed text-white/70">
+                            To be the preferred maritime partner in West Africa, recognized for our technical
+                            expertise, operational excellence, and commitment to safety and sustainability.
+                        </p>
                     </div>
                 </div>
             </section>
+
+            {/* Core values */}
+            <section className="section-padding bg-slate-50">
+                <div className="container-custom">
+                    <div className="mx-auto mb-14 max-w-2xl text-center">
+                        <p className="eyebrow mb-4">What drives us</p>
+                        <h2 className="heading-2">Our Core Values</h2>
+                    </div>
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+                        {coreValues.map((value, i) => {
+                            const Icon = valueIcons[i];
+                            return (
+                                <div key={value.title} className="rounded-lg bg-white p-8 shadow-sm ring-1 ring-slate-200/70 transition-shadow hover:shadow-lg">
+                                    <span className="flex h-12 w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
+                                        <Icon className="h-6 w-6" />
+                                    </span>
+                                    <h3 className="mt-6 text-xl font-semibold">{value.title}</h3>
+                                    <p className="mt-3 text-sm leading-relaxed text-slate-600">{value.description}</p>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            </section>
+
+            <CtaBand />
         </>
     );
 }

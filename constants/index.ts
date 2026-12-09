@@ -4,10 +4,13 @@ export const siteConfig = {
     description: "Your Integrated Maritime Services Partner",
     email: "sheri4globalservice@gmail.com",
     phone: "+234 708 257 2380, +234 818 518 0269",
+    phones: ["+234 708 257 2380", "+234 818 518 0269"],
     address: "5 Road 4, Eliminigwe Port Harcourt , Nigeria",
     registration: "RC 1234567",
     year: new Date().getFullYear(),
 };
+
+export const telHref = (phone: string) => `tel:${phone.replace(/\s+/g, "")}`;
 
 export const navigation = [
     { name: "Home", href: "/" },
@@ -16,41 +19,55 @@ export const navigation = [
     { name: "Contact Us", href: "/contact" },
 ];
 
-export const services = [
+export type ServiceIcon = "ship" | "hardhat" | "fuel" | "survey";
+
+export const services: {
+    id: string;
+    title: string;
+    slug: string;
+    description: string;
+    icon: ServiceIcon;
+    highlights: string[];
+}[] = [
     {
         id: "ship-agency",
         title: "Ship Agency & Husbandry",
         slug: "ship-agency",
         description: "Dedicated ship agency and husbandry services for seamless port operations.",
-        icon: "/assets/icons/ship.svg",
+        icon: "ship",
+        highlights: ["Port clearance & formalities", "Crew changes & visas", "Cash to Master"],
     },
     {
         id: "ppe-supply",
         title: "PPE & Technical Supply",
         slug: "ppe-supply",
         description: "Compliant PPE and maritime technical supply solutions.",
-        icon: "/assets/icons/helmet.svg",
+        icon: "hardhat",
+        highlights: ["Certified safety equipment", "Marine stores & provisions", "Technical spare parts"],
     },
     // {
     //     id: "clearing-forwarding",
     //     title: "Clearing & Forwarding",
     //     slug: "clearing-forwarding",
     //     description: "Efficient customs clearance and freight forwarding services.",
-    //     icon: "/assets/icons/cargo.svg",
+    //     icon: "container",
+    //     highlights: [],
     // },
     {
         id: "marine-fuel",
         title: "Marine Fuel Services",
         slug: "marine-fuel",
         description: "Reliable marine fuel and lubricant delivery (bunkering).",
-        icon: "/assets/icons/fuel.svg",
+        icon: "fuel",
+        highlights: ["VLSFO, MGO & HFO", "Marine lubricants", "Quality documentation"],
     },
     {
         id: "consultancy-survey",
         title: "Maritime Consultancy & Survey",
         slug: "consultancy-survey",
         description: "Comprehensive maritime consultancy and surveying services.",
-        icon: "/assets/images/consultancy-survey.jpg",
+        icon: "survey",
+        highlights: ["Marine & cargo surveys", "Risk assessments", "Compliance auditing"],
     },
 ];
 
@@ -111,7 +128,7 @@ export const serviceDetails = {
             "Marine Surveying: Pre-purchase inspections, P&I surveys, condition surveys, cargo surveys, hull and machinery surveys",
             "Technical Project Management: Advisory support for new builds or vessel refits"
         ],
-        image: "/assets/images/consultancy.jpg"
+        image: "/assets/images/consultancy-survey.jpg"
     }
 };
 
@@ -147,6 +164,53 @@ export const valueProps = [
         title: "Operational Safety",
         description: "Unwavering commitment to HSE and regulatory compliance."
     }
+];
+
+// Headline figures shown under the home hero. Keep these accurate.
+export const stats = [
+    { value: "10+", label: "Years of maritime support" },
+    { value: "24/7", label: "Operations desk & hotline" },
+    { value: "4", label: "Integrated service lines" },
+    { value: "1", label: "Point of contact per port call" },
+];
+
+// How a port call is handled, in the order clients experience it.
+export const processSteps = [
+    {
+        title: "Inquiry & PDA",
+        description: "Share your vessel details and ETA. We respond quickly with a transparent proforma disbursement account.",
+    },
+    {
+        title: "Pre-Arrival Planning",
+        description: "We line up berthing, pilotage, tugs, clearance documents, crew logistics and supplies before you arrive.",
+    },
+    {
+        title: "Port Call Execution",
+        description: "Our boarding team attends the vessel and coordinates authorities, suppliers and service providers on the ground.",
+    },
+    {
+        title: "Sailing & Final DA",
+        description: "Clearance for departure, a full statement of facts and a final disbursement account with supporting documents.",
+    },
+];
+
+// Where we operate. Update to reflect the ports actually served.
+export const ports = [
+    "Port Harcourt",
+    "Onne",
+    "Bonny",
+    "Lagos (Apapa & Tin Can)",
+    "Warri",
+    "Calabar",
+];
+
+export const industries = [
+    "Tankers & Oil Majors",
+    "Offshore & Oil Field Support",
+    "Dry Bulk & General Cargo",
+    "Container Lines",
+    "Charterers & Operators",
+    "Cargo Interests & Traders",
 ];
 
 export const featuredServices = [
