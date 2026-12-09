@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { Award, Compass, Eye, Lightbulb, ShieldCheck, Target } from "lucide-react";
 import { coreValues, stats } from "@/constants";
@@ -5,6 +6,13 @@ import PageHero from "@/components/shared/PageHero";
 import CtaBand from "@/components/shared/CtaBand";
 
 const valueIcons = [Award, Compass, Lightbulb, ShieldCheck];
+
+export const metadata: Metadata = {
+    title: "About Us",
+    description:
+        "Over a decade of ship agency and maritime support in Nigeria. Learn about Sheri4GlobalService's mission, vision and commitment to integrity, precision and HSE.",
+    alternates: { canonical: "/about" },
+};
 
 export default function AboutPage() {
     return (

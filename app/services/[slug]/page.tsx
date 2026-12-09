@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,6 +18,24 @@ export async function generateStaticParams() {
     return services.map((service) => ({
         slug: service.slug,
     }));
+}
+
+export async function generateMetadata({ params }: ServicePageProps): Promise<Metadata> {
+    const { slug } = await params;
+    const service = services.find((s) => s.slug === slug);
+    const details = serviceDetails[slug as keyof typeof serviceDetails];
+    if (!service || !details) return {};
+
+    return {
+        title: `${service.title} in Nigeria`,
+        description: details.description,
+        alternates: { canonical: `/services/${slug}` },
+        openGraph: {
+            title: details.title,
+            description: details.description,
+            images: [{ url: details.image, alt: service.title }],
+        },
+    };
 }
 
 export default async function ServiceDetailPage({ params }: ServicePageProps) {

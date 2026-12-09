@@ -8,6 +8,8 @@ export const siteConfig = {
     address: "5 Road 4, Eliminigwe Port Harcourt , Nigeria",
     registration: "RC 1234567",
     year: new Date().getFullYear(),
+    // Public address of the live site, used for share previews and search data.
+    url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.sheri4globalservice.com",
 };
 
 export const telHref = (phone: string) => `tel:${phone.replace(/\s+/g, "")}`;

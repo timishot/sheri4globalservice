@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
@@ -5,6 +6,13 @@ import { services } from "@/constants";
 import PageHero from "@/components/shared/PageHero";
 import ServiceIcon from "@/components/shared/ServiceIcon";
 import CtaBand from "@/components/shared/CtaBand";
+
+export const metadata: Metadata = {
+    title: "Maritime Services",
+    description:
+        "Ship agency & husbandry, PPE & technical supply, marine fuel (VLSFO, MGO, HFO) and maritime consultancy & survey services across Nigerian ports.",
+    alternates: { canonical: "/services" },
+};
 
 export default function ServicesPage() {
     return (

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { Anchor, ArrowRight, Check, Clock, MapPin, ShieldCheck, Wrench } from "lucide-react";
@@ -6,6 +7,10 @@ import ServiceIcon from "@/components/shared/ServiceIcon";
 import CtaBand from "@/components/shared/CtaBand";
 
 const valueIcons = [Clock, Wrench, ShieldCheck];
+
+export const metadata: Metadata = {
+    alternates: { canonical: "/" },
+};
 
 export default function Home() {
     return (
