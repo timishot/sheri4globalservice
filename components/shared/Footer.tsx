@@ -11,8 +11,8 @@ const Footer = () => {
                 <div className="lg:col-span-4">
                     <div className="mb-5 flex items-center gap-3">
                         <Image
-                            src="/assets/images/logo.png"
-                            alt="Sheri4GlobalService logo"
+                            src="/assets/images/logo.svg"
+                            alt="Rotak Global Logistics logo"
                             width={56}
                             height={56}
                             className="h-14 w-14 rounded-full bg-white object-contain"
@@ -85,7 +85,7 @@ const Footer = () => {
 
             <div className="border-t border-white/10">
                 <div className="container-custom flex flex-col gap-2 py-6 text-xs text-white/50 md:flex-row md:justify-between">
-                    <p>© {siteConfig.year} {siteConfig.name} Ltd. All rights reserved.</p>
+                    <p>© {siteConfig.year} {siteConfig.legalName}. All rights reserved.</p>
                     <p>{siteConfig.registration}</p>
                 </div>
             </div>

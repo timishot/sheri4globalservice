@@ -1,5 +1,6 @@
 export const siteConfig = {
-    name: "Sheri4GlobalService",
+    name: "Rotak Global Logistics",
+    legalName: "Rotak Global Logistics Ltd",
     tagline: "Integrated Maritime Solutions",
     description: "Your Integrated Maritime Services Partner",
     email: "sheri4globalservice@gmail.com",
@@ -76,7 +77,7 @@ export const services: {
 export const serviceDetails = {
     "ship-agency": {
         title: "Ship Agency & Husbandry Services",
-        description: "Sheri4GlobalService acts as a seamless extension of ship owners and charterers. We manage every aspect of a vessel's port call, ensuring rapid turnaround times and optimal communication.",
+        description: "Rotak Global Logistics acts as a seamless extension of ship owners and charterers. We manage every aspect of a vessel's port call, ensuring rapid turnaround times and optimal communication.",
         features: [
             "Port Clearance: Full facilitation of port, customs, and immigration formalities",
             "Pilotage and Tug Arrangements: Coordination of essential navigation services",
@@ -100,7 +101,7 @@ export const serviceDetails = {
     },
     // "clearing-forwarding": {
     //     title: "Customs Clearance & Freight Forwarding",
-    //     description: "Sheri4GlobalService streamlines the complex process of international cargo logistics. Our experts manage the critical documentation, classification, and physical movement of goods.",
+    //     description: "Rotak Global Logistics streamlines the complex process of international cargo logistics. Our experts manage the critical documentation, classification, and physical movement of goods.",
     //     features: [
     //         "Customs Brokerage: Classification, duty assessment, and processing of all required documentation",
     //         "Freight Forwarding: Coordination of full container load (FCL), less-than-container load (LCL), and air freight shipments",

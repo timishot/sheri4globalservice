@@ -93,7 +93,7 @@ export default function Home() {
                         <p className="eyebrow mb-4">Who we are</p>
                         <h2 className="heading-2">A single partner for every port call.</h2>
                         <p className="mt-6 text-lg leading-relaxed text-slate-600">
-                            Sheri4GlobalService combines deep local knowledge with a global perspective,
+                            Rotak Global Logistics combines deep local knowledge with a global perspective,
                             delivering seamless support for ship owners, charterers and cargo interests
                             across the West African region.
                         </p>
@@ -201,7 +201,7 @@ export default function Home() {
                 />
                 <div className="container-custom grid grid-cols-1 gap-14 lg:grid-cols-5">
                     <div className="lg:col-span-2">
-                        <p className="eyebrow eyebrow-light mb-4">Why Sheri4GlobalService</p>
+                        <p className="eyebrow eyebrow-light mb-4">Why Rotak Global Logistics</p>
                         <h2 className="heading-2 text-white">Reliable on the quay. Responsive on the phone.</h2>
                         <p className="mt-6 leading-relaxed text-white/70">
                             Time and safety are critical in shipping. We combine operational discipline with

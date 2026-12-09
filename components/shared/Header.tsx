@@ -61,8 +61,8 @@ const Header = () => {
                 <div className="container-custom flex items-center justify-between py-3">
                     <Link href="/" className="flex shrink-0 items-center gap-3">
                         <Image
-                            src="/assets/images/logo.png"
-                            alt="Sheri4GlobalService logo"
+                            src="/assets/images/logo.svg"
+                            alt="Rotak Global Logistics logo"
                             width={52}
                             height={52}
                             className="h-12 w-12 rounded-full bg-white object-contain ring-1 ring-slate-200"

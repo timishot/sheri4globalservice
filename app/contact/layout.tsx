@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
     title: "Contact Us & Request a Quote",
     description:
-        "Contact Sheri4GlobalService's 24/7 operations desk in Port Harcourt. Send vessel details and ETA for a ship agency, supply, bunkering or survey quotation.",
+        "Contact Rotak Global Logistics' 24/7 operations desk in Port Harcourt. Send vessel details and ETA for a ship agency, supply, bunkering or survey quotation.",
     alternates: { canonical: "/contact" },
 };
 

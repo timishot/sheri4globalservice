@@ -1,5 +1,5 @@
 export const COMPANY_INFO = {
-    name: 'Sheri4GlobalService',
+    name: 'Rotak Global Logistics',
     tagline: 'Integrated Maritime Solutions',
     address: '123 Maritime Avenue, Lagos, Nigeria',
     phone: '+234 123 456 7890',

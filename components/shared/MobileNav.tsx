@@ -18,7 +18,7 @@ const MobileNav = ({ light = false }: { light?: boolean }) => {
             <SheetContent className="bg-white p-6">
                 <div className="flex h-full flex-col gap-8">
                     <div className="flex items-center gap-3">
-                        <Image src="/assets/images/logo.png" alt="" width={40} height={40} className="h-10 w-10" />
+                        <Image src="/assets/images/logo.svg" alt="" width={40} height={40} className="h-10 w-10" />
                         <SheetTitle className="font-bold text-secondary">{siteConfig.name}</SheetTitle>
                     </div>
 

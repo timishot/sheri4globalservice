@@ -18,7 +18,7 @@ const description =
 export const metadata: Metadata = {
     metadataBase: new URL(siteConfig.url),
     title: {
-        default: "Sheri4GlobalService | Ship Agency & Maritime Services in Nigeria",
+        default: `${siteConfig.legalName} | Ship Agency & Maritime Services in Nigeria`,
         template: `%s | ${siteConfig.name}`,
     },
     description,
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
         type: "website",
         siteName: siteConfig.name,
         locale: "en_NG",
-        title: "Sheri4GlobalService | Ship Agency & Maritime Services in Nigeria",
+        title: `${siteConfig.legalName} | Ship Agency & Maritime Services in Nigeria`,
         description,
         images: [{ url: "/assets/images/about-ship.jpg", width: 2400, height: 1600, alt: "Vessels at anchor" }],
     },
@@ -47,7 +47,8 @@ const businessJsonLd = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "@id": `${siteConfig.url}/#business`,
-    name: siteConfig.name,
+    name: siteConfig.legalName,
+    alternateName: siteConfig.name,
     description,
     url: siteConfig.url,
     logo: `${siteConfig.url}/assets/images/logo.png`,

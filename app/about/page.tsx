@@ -10,7 +10,7 @@ const valueIcons = [Award, Compass, Lightbulb, ShieldCheck];
 export const metadata: Metadata = {
     title: "About Us",
     description:
-        "Over a decade of ship agency and maritime support in Nigeria. Learn about Sheri4GlobalService's mission, vision and commitment to integrity, precision and HSE.",
+        "Over a decade of ship agency and maritime support in Nigeria. Learn about Rotak Global Logistics' mission, vision and commitment to integrity, precision and HSE.",
     alternates: { canonical: "/about" },
 };
 
@@ -32,7 +32,7 @@ export default function AboutPage() {
                         <p className="eyebrow mb-4">Our story</p>
                         <h2 className="heading-2">Local expertise. Global standards.</h2>
                         <p className="mt-6 leading-relaxed text-slate-600">
-                            Since our founding, Sheri4GlobalService has grown from a specialized port agency
+                            Since our founding, Rotak Global Logistics has grown from a specialized port agency
                             into a full-service maritime solutions firm. Our success is built on a simple
                             philosophy: understanding the critical nature of time and safety in the maritime industry.
                         </p>

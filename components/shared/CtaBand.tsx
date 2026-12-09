@@ -26,7 +26,7 @@ export default function CtaBand({
                     <h2 className="heading-3 text-white">{title}</h2>
                     <p className="mt-3 text-white/80">{description}</p>
                 </div>
-                <div className="flex flex-col gap-4 sm:flex-row">
+                <div className="flex shrink-0 flex-col gap-4 sm:flex-row">
                     <Link href="/contact" className="btn btn-gold">
                         Request a Quote <ArrowRight className="h-4 w-4" />
                     </Link>
