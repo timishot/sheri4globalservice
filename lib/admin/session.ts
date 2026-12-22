@@ -71,23 +71,3 @@ export const requireAdmin = cache(async () => {
     if (!(await isValidSession())) redirect("/admin/login");
     return true;
 });
-
-/* Simple in-memory limit on failed logins, per client address. */
-const attempts = new Map<string, { count: number; until: number }>();
-const WINDOW_MS = 15 * 60 * 1000;
-const MAX_ATTEMPTS = 5;
-
-export function loginBlocked(key: string) {
-    const a = attempts.get(key);
-    return !!a && a.count >= MAX_ATTEMPTS && a.until > Date.now();
-}
-
-export function recordFailedLogin(key: string) {
-    const a = attempts.get(key);
-    if (!a || a.until < Date.now()) attempts.set(key, { count: 1, until: Date.now() + WINDOW_MS });
-    else a.count += 1;
-}
-
-export function clearFailedLogins(key: string) {
-    attempts.delete(key);
-}

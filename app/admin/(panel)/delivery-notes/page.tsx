@@ -18,7 +18,7 @@ export default async function DeliveryNotesPage({
     await requireAdmin();
     const { q = "", company } = await searchParams;
     const companyFilter = company === "rotak" || company === "sheri4" ? (company as CompanyKey) : undefined;
-    const notes = listDocuments<DeliveryData>("delivery", { q, company: companyFilter });
+    const notes = await listDocuments<DeliveryData>("delivery", { q, company: companyFilter });
 
     return (
         <div className="space-y-5">

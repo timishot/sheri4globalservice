@@ -18,7 +18,7 @@ export default async function InvoicesPage({
     await requireAdmin();
     const { q = "", company } = await searchParams;
     const companyFilter = company === "rotak" || company === "sheri4" ? (company as CompanyKey) : undefined;
-    const invoices = listDocuments<InvoiceData>("invoice", { q, company: companyFilter });
+    const invoices = await listDocuments<InvoiceData>("invoice", { q, company: companyFilter });
 
     return (
         <div className="space-y-5">

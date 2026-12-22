@@ -1,7 +1,8 @@
 import "server-only";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { pathToFileURL } from "node:url";
+import { createClient, type Client, type InValue } from "@libsql/client";
 import { companyKeys, defaultSettings } from "./defaults";
 import type {
     CompanyKey,
@@ -12,35 +13,59 @@ import type {
     Settings,
 } from "./types";
 
-// The database is a single SQLite file on the server. Back up this file.
+// Online: a hosted SQLite database (Turso), set with TURSO_DATABASE_URL and
+// TURSO_AUTH_TOKEN. Otherwise: a single file on this computer or server.
+const remoteUrl = process.env.TURSO_DATABASE_URL;
 const dataDir = process.env.ADMIN_DATA_DIR ?? path.join(process.cwd(), "data");
 
-let db: DatabaseSync | undefined;
+/** Vercel wipes its own disk, so there it must be the online database. */
+export const storageConfigured = () => Boolean(remoteUrl) || !process.env.VERCEL;
+
+type Db = Pick<Client, "execute">;
+
+let ready: Promise<Client> | undefined;
+
+async function open() {
+    if (!storageConfigured()) throw new Error("TURSO_DATABASE_URL is not set, so documents can't be saved.");
+    if (!remoteUrl) mkdirSync(dataDir, { recursive: true });
+    const client = createClient(
+        remoteUrl
+            ? { url: remoteUrl, authToken: process.env.TURSO_AUTH_TOKEN }
+            : { url: pathToFileURL(path.join(dataDir, "admin.sqlite")).href },
+    );
+    if (!remoteUrl) await client.execute("PRAGMA journal_mode = WAL");
+    await client.batch(
+        [
+            `CREATE TABLE IF NOT EXISTS documents (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                type TEXT NOT NULL CHECK (type IN ('invoice', 'delivery')),
+                company TEXT NOT NULL CHECK (company IN ('rotak', 'sheri4')),
+                number INTEGER NOT NULL,
+                search TEXT NOT NULL DEFAULT '',
+                data TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )`,
+            "CREATE INDEX IF NOT EXISTS documents_type_company ON documents (type, company, number)",
+            "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS login_attempts (key TEXT PRIMARY KEY, count INTEGER NOT NULL, until INTEGER NOT NULL)",
+        ],
+        "write",
+    );
+    return client;
+}
 
 function getDb() {
-    if (db) return db;
-    mkdirSync(dataDir, { recursive: true });
-    db = new DatabaseSync(path.join(dataDir, "admin.sqlite"));
-    db.exec(`
-        PRAGMA journal_mode = WAL;
-        PRAGMA busy_timeout = 5000;
-        CREATE TABLE IF NOT EXISTS documents (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            type TEXT NOT NULL CHECK (type IN ('invoice', 'delivery')),
-            company TEXT NOT NULL CHECK (company IN ('rotak', 'sheri4')),
-            number INTEGER NOT NULL,
-            search TEXT NOT NULL DEFAULT '',
-            data TEXT NOT NULL,
-            created_at TEXT NOT NULL DEFAULT (datetime('now')),
-            updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-        );
-        CREATE INDEX IF NOT EXISTS documents_type_company ON documents (type, company, number);
-        CREATE TABLE IF NOT EXISTS settings (
-            key TEXT PRIMARY KEY,
-            value TEXT NOT NULL
-        );
-    `);
-    return db;
+    // If opening fails, let the next request try again.
+    ready ??= open().catch((e) => {
+        ready = undefined;
+        throw e;
+    });
+    return ready;
+}
+
+async function first<T>(db: Db, sql: string, args: InValue[] = []) {
+    return (await db.execute({ sql, args })).rows[0] as unknown as T | undefined;
 }
 
 /* ---------- input cleaning ---------- */
@@ -128,8 +153,8 @@ export function cleanSettings(input: unknown): Settings {
 
 /* ---------- settings ---------- */
 
-export function getSettings(): Settings {
-    const row = getDb().prepare("SELECT value FROM settings WHERE key = 'settings'").get() as { value: string } | undefined;
+export async function getSettings(db?: Db): Promise<Settings> {
+    const row = await first<{ value: string }>(db ?? (await getDb()), "SELECT value FROM settings WHERE key = 'settings'");
     if (!row) return defaultSettings;
     try {
         return cleanSettings(JSON.parse(row.value));
@@ -138,10 +163,11 @@ export function getSettings(): Settings {
     }
 }
 
-export function saveSettings(settings: Settings) {
-    getDb()
-        .prepare("INSERT INTO settings (key, value) VALUES ('settings', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
-        .run(JSON.stringify(cleanSettings(settings)));
+export async function saveSettings(settings: Settings) {
+    await (await getDb()).execute({
+        sql: "INSERT INTO settings (key, value) VALUES ('settings', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        args: [JSON.stringify(cleanSettings(settings))],
+    });
 }
 
 /* ---------- documents ---------- */
@@ -166,12 +192,15 @@ const toRecord = <T,>(row: Row): DocRecord<T> => ({
     updatedAt: row.updated_at,
 });
 
-export function nextInvoiceNumber(c: CompanyKey): number {
-    const row = getDb()
-        .prepare("SELECT MAX(number) AS max FROM documents WHERE type = 'invoice' AND company = ?")
-        .get(c) as { max: number | null };
-    const start = getSettings().companies[c].startInvoiceNumber;
-    return Math.max(start, (row.max ?? 0) + 1);
+export async function nextInvoiceNumber(c: CompanyKey, tx?: Db): Promise<number> {
+    const db = tx ?? (await getDb());
+    const row = await first<{ max: number | null }>(
+        db,
+        "SELECT MAX(number) AS max FROM documents WHERE type = 'invoice' AND company = ?",
+        [c],
+    );
+    const start = (await getSettings(db)).companies[c].startInvoiceNumber;
+    return Math.max(start, (row?.max ?? 0) + 1);
 }
 
 function searchText(type: DocType, data: InvoiceData | DeliveryData) {
@@ -185,12 +214,12 @@ function searchText(type: DocType, data: InvoiceData | DeliveryData) {
         .toLowerCase();
 }
 
-export function listDocuments<T>(
+export async function listDocuments<T>(
     type: DocType,
     opts: { company?: CompanyKey; q?: string; limit?: number } = {},
-): DocRecord<T>[] {
+): Promise<DocRecord<T>[]> {
     const where = ["type = ?"];
-    const params: (string | number)[] = [type];
+    const params: InValue[] = [type];
     if (opts.company) {
         where.push("company = ?");
         params.push(opts.company);
@@ -202,25 +231,30 @@ export function listDocuments<T>(
         params.push(like, like);
     }
     params.push(opts.limit ?? 500);
-    const rows = getDb()
-        .prepare(`SELECT * FROM documents WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id DESC LIMIT ?`)
-        .all(...params) as unknown as Row[];
-    return rows.map((r) => toRecord<T>(r));
+    const { rows } = await (await getDb()).execute({
+        sql: `SELECT * FROM documents WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id DESC LIMIT ?`,
+        args: params,
+    });
+    return (rows as unknown as Row[]).map((r) => toRecord<T>(r));
 }
 
-export function getDocument<T>(type: DocType, id: number): DocRecord<T> | null {
-    const row = getDb().prepare("SELECT * FROM documents WHERE type = ? AND id = ?").get(type, id) as Row | undefined;
+export async function getDocument<T>(type: DocType, id: number): Promise<DocRecord<T> | null> {
+    if (!Number.isSafeInteger(id)) return null;
+    const row = await first<Row>(await getDb(), "SELECT * FROM documents WHERE type = ? AND id = ?", [type, id]);
     return row ? toRecord<T>(row) : null;
 }
 
-export function countDocuments(type: DocType) {
-    return (getDb().prepare("SELECT COUNT(*) AS n FROM documents WHERE type = ?").get(type) as { n: number }).n;
+export async function countDocuments(type: DocType) {
+    return (await first<{ n: number }>(await getDb(), "SELECT COUNT(*) AS n FROM documents WHERE type = ?", [type]))?.n ?? 0;
 }
 
-function numberTaken(type: DocType, c: CompanyKey, number: number, exceptId?: number) {
-    return !!getDb()
-        .prepare("SELECT 1 FROM documents WHERE type = ? AND company = ? AND number = ? AND id IS NOT ?")
-        .get(type, c, number, exceptId ?? null);
+async function numberTaken(db: Db, type: DocType, c: CompanyKey, number: number, exceptId?: number) {
+    return !!(await first(db, "SELECT 1 FROM documents WHERE type = ? AND company = ? AND number = ? AND id IS NOT ?", [
+        type,
+        c,
+        number,
+        exceptId ?? null,
+    ]));
 }
 
 /**
@@ -228,19 +262,18 @@ function numberTaken(type: DocType, c: CompanyKey, number: number, exceptId?: nu
  * company at the moment of saving; existing ones keep (or change to) the
  * number given, as long as no other invoice of that company uses it.
  */
-export function saveDocument(
+export async function saveDocument(
     type: DocType,
     data: InvoiceData | DeliveryData,
     opts: { id?: number; number?: number },
-): { id: number; number: number } | { error: string } {
-    const database = getDb();
-    database.exec("BEGIN IMMEDIATE");
+): Promise<{ id: number; number: number } | { error: string }> {
+    // A write transaction, so two people saving at once can't get the same number.
+    const tx = await (await getDb()).transaction("write");
     try {
         let number: number;
         if (type === "invoice") {
-            number = opts.number && opts.number > 0 ? Math.floor(opts.number) : nextInvoiceNumber(data.company);
-            if (numberTaken("invoice", data.company, number, opts.id)) {
-                database.exec("ROLLBACK");
+            number = opts.number && opts.number > 0 ? Math.floor(opts.number) : await nextInvoiceNumber(data.company, tx);
+            if (await numberTaken(tx, "invoice", data.company, number, opts.id)) {
                 return { error: `Invoice number ${number} is already used for this company.` };
             }
         } else {
@@ -252,29 +285,59 @@ export function saveDocument(
         const search = searchText(type, data);
         let id = opts.id;
         if (id) {
-            const res = database
-                .prepare(
-                    "UPDATE documents SET company = ?, number = ?, data = ?, search = ?, updated_at = datetime('now') WHERE id = ? AND type = ?",
-                )
-                .run(data.company, number, json, search, id, type);
-            if (res.changes === 0) {
-                database.exec("ROLLBACK");
-                return { error: "This document no longer exists." };
-            }
+            const res = await tx.execute({
+                sql: "UPDATE documents SET company = ?, number = ?, data = ?, search = ?, updated_at = datetime('now') WHERE id = ? AND type = ?",
+                args: [data.company, number, json, search, id, type],
+            });
+            if (res.rowsAffected === 0) return { error: "This document no longer exists." };
         } else {
-            const res = database
-                .prepare("INSERT INTO documents (type, company, number, data, search) VALUES (?, ?, ?, ?, ?)")
-                .run(type, data.company, number, json, search);
+            const res = await tx.execute({
+                sql: "INSERT INTO documents (type, company, number, data, search) VALUES (?, ?, ?, ?, ?)",
+                args: [type, data.company, number, json, search],
+            });
             id = Number(res.lastInsertRowid);
         }
-        database.exec("COMMIT");
+        await tx.commit();
         return { id, number };
-    } catch (e) {
-        database.exec("ROLLBACK");
-        throw e;
+    } finally {
+        // Undoes everything unless it was committed.
+        tx.close();
     }
 }
 
-export function deleteDocument(type: DocType, id: number) {
-    getDb().prepare("DELETE FROM documents WHERE type = ? AND id = ?").run(type, id);
+export async function deleteDocument(type: DocType, id: number) {
+    await (await getDb()).execute({ sql: "DELETE FROM documents WHERE type = ? AND id = ?", args: [type, id] });
+}
+
+/* ---------- failed sign-ins ---------- */
+
+// Kept in the database because Vercel runs several copies of the server.
+const WINDOW_MS = 15 * 60 * 1000;
+const MAX_ATTEMPTS = 5;
+
+export async function loginBlocked(key: string) {
+    const row = await first<{ count: number }>(
+        await getDb(),
+        "SELECT count FROM login_attempts WHERE key = ? AND until > ?",
+        [key, Date.now()],
+    );
+    return (row?.count ?? 0) >= MAX_ATTEMPTS;
+}
+
+export async function recordFailedLogin(key: string) {
+    const now = Date.now();
+    await (await getDb()).batch(
+        [
+            { sql: "DELETE FROM login_attempts WHERE until <= ?", args: [now] },
+            {
+                sql: "INSERT INTO login_attempts (key, count, until) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = count + 1",
+                args: [key, now + WINDOW_MS],
+            },
+        ],
+        "write",
+    );
+}
+
+export async function clearFailedLogins(key: string) {
+    await (await getDb()).execute({ sql: "DELETE FROM login_attempts WHERE key = ?", args: [key] });
 }

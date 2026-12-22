@@ -8,9 +8,15 @@ import CompanyBadge from "@/components/admin/CompanyBadge";
 
 export default async function DashboardPage() {
     await requireAdmin();
-    const invoices = listDocuments<InvoiceData>("invoice", { limit: 5 });
-    const deliveries = listDocuments<DeliveryData>("delivery", { limit: 5 });
-    const settings = getSettings();
+    const [invoices, deliveries, settings, invoiceCount, deliveryCount, nextRotak, nextSheri4] = await Promise.all([
+        listDocuments<InvoiceData>("invoice", { limit: 5 }),
+        listDocuments<DeliveryData>("delivery", { limit: 5 }),
+        getSettings(),
+        countDocuments("invoice"),
+        countDocuments("delivery"),
+        nextInvoiceNumber("rotak"),
+        nextInvoiceNumber("sheri4"),
+    ]);
     const missingBank = (["rotak", "sheri4"] as const).filter((c) => !settings.companies[c].accountNumber);
 
     return (
@@ -31,10 +37,10 @@ export default async function DashboardPage() {
             )}
 
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <div className="admin-card"><p className="admin-label">Invoices</p><p className="text-3xl font-bold text-primary">{countDocuments("invoice")}</p></div>
-                <div className="admin-card"><p className="admin-label">Delivery notes</p><p className="text-3xl font-bold text-primary">{countDocuments("delivery")}</p></div>
-                <div className="admin-card"><p className="admin-label">Next Rotak invoice</p><p className="text-3xl font-bold text-secondary">{nextInvoiceNumber("rotak")}</p></div>
-                <div className="admin-card"><p className="admin-label">Next Sheri4 invoice</p><p className="text-3xl font-bold text-secondary">{nextInvoiceNumber("sheri4")}</p></div>
+                <div className="admin-card"><p className="admin-label">Invoices</p><p className="text-3xl font-bold text-primary">{invoiceCount}</p></div>
+                <div className="admin-card"><p className="admin-label">Delivery notes</p><p className="text-3xl font-bold text-primary">{deliveryCount}</p></div>
+                <div className="admin-card"><p className="admin-label">Next Rotak invoice</p><p className="text-3xl font-bold text-secondary">{nextRotak}</p></div>
+                <div className="admin-card"><p className="admin-label">Next Sheri4 invoice</p><p className="text-3xl font-bold text-secondary">{nextSheri4}</p></div>
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

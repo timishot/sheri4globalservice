@@ -41,9 +41,17 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 Signed-in staff can create, edit, duplicate and export (PDF / Word) invoices and
 delivery notes for **Rotak Global Logistics** and **Sheri4 Logistics** at `/admin`.
 
-### Setup on the server
+### Setup on Vercel
 
-1. Use Node.js **22.13 or newer** (the database uses Node's built-in SQLite).
+1. In the Vercel project, open **Storage**, create a **Turso** database and connect it
+   to the project. That sets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
+2. Under **Settings → Environment Variables**, add `ADMIN_USERNAME`, `ADMIN_PASSWORD`
+   (long and unique) and `ADMIN_SESSION_SECRET`.
+3. Redeploy, sign in at `/admin` and fill in each company's bank details in **Settings**.
+
+### Setup on your own server
+
+1. Use Node.js **22.13 or newer**.
 2. Copy `.env.example` to `.env.local` and set `ADMIN_USERNAME`, `ADMIN_PASSWORD`
    and `ADMIN_SESSION_SECRET` (see the file for how to generate the secret).
 3. Optionally set `ADMIN_DATA_DIR` to a folder outside the deploy directory.
@@ -71,6 +79,8 @@ screen. Files: `app/admin/manifest.webmanifest/route.ts`, `public/admin-sw.js`,
 
 ### Backups
 
-All documents and settings live in one file: `data/admin.sqlite` (or
+On Vercel, back up the Turso database from its dashboard.
+
+On your own server, all documents and settings live in one file: `data/admin.sqlite` (or
 `$ADMIN_DATA_DIR/admin.sqlite`). Back it up regularly, for example with a nightly
 `sqlite3 admin.sqlite ".backup '/backups/admin-$(date +%F).sqlite'"`.

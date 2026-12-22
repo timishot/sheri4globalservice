@@ -14,10 +14,10 @@ export default async function NewInvoicePage({
 }) {
     await requireAdmin();
     const { from, company } = await searchParams;
-    const settings = getSettings();
+    const settings = await getSettings();
 
     // "Duplicate": start from a previous invoice, with today's dates.
-    const source = from ? getDocument<InvoiceData>("invoice", Number(from)) : null;
+    const source = from ? await getDocument<InvoiceData>("invoice", Number(from)) : null;
     const startCompany: CompanyKey = company === "sheri4" ? "sheri4" : "rotak";
     const initial: InvoiceData = source
         ? { ...source.data, date: today(), dueDate: today() }
@@ -30,7 +30,7 @@ export default async function NewInvoicePage({
             number={null}
             initial={initial}
             settings={settings}
-            nextNumbers={{ rotak: nextInvoiceNumber("rotak"), sheri4: nextInvoiceNumber("sheri4") }}
+            nextNumbers={{ rotak: await nextInvoiceNumber("rotak"), sheri4: await nextInvoiceNumber("sheri4") }}
         />
     );
 }

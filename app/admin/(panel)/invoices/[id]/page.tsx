@@ -17,7 +17,7 @@ export default async function EditInvoicePage({
     await requireAdmin();
     const { id } = await params;
     const { saved } = await searchParams;
-    const doc = getDocument<InvoiceData>("invoice", Number(id));
+    const doc = await getDocument<InvoiceData>("invoice", Number(id));
     if (!doc) notFound();
 
     return (
@@ -26,8 +26,8 @@ export default async function EditInvoicePage({
             id={doc.id}
             number={doc.number}
             initial={doc.data}
-            settings={getSettings()}
-            nextNumbers={{ rotak: nextInvoiceNumber("rotak"), sheri4: nextInvoiceNumber("sheri4") }}
+            settings={await getSettings()}
+            nextNumbers={{ rotak: await nextInvoiceNumber("rotak"), sheri4: await nextInvoiceNumber("sheri4") }}
             justSaved={saved === "1"}
         />
     );

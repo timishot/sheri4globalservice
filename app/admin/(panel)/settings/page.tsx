@@ -7,5 +7,5 @@ export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
     await requireAdmin();
-    return <SettingsForm initial={getSettings()} />;
+    return <SettingsForm initial={await getSettings()} />;
 }

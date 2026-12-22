@@ -86,7 +86,7 @@ const Footer = () => {
             <div className="border-t border-white/10">
                 <div className="container-custom flex flex-col gap-2 py-6 text-xs text-white/50 md:flex-row md:justify-between">
                     <p>© {siteConfig.year} {siteConfig.legalName}. All rights reserved.</p>
-                    <p>{siteConfig.registration}</p>
+                    {siteConfig.registration && <p>{siteConfig.registration}</p>}
                 </div>
             </div>
         </footer>

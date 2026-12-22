@@ -14,11 +14,11 @@ export default async function NewDeliveryNotePage({
 }) {
     await requireAdmin();
     const { from, invoice, company } = await searchParams;
-    const settings = getSettings();
+    const settings = await getSettings();
 
     let initial: DeliveryData;
-    const previous = from ? getDocument<DeliveryData>("delivery", Number(from)) : null;
-    const sourceInvoice = invoice ? getDocument<InvoiceData>("invoice", Number(invoice)) : null;
+    const previous = from ? await getDocument<DeliveryData>("delivery", Number(from)) : null;
+    const sourceInvoice = invoice ? await getDocument<InvoiceData>("invoice", Number(invoice)) : null;
 
     if (previous) {
         // "Duplicate": copy a previous note, dated today.

@@ -17,7 +17,7 @@ export default async function EditDeliveryNotePage({
     await requireAdmin();
     const { id } = await params;
     const { saved } = await searchParams;
-    const doc = getDocument<DeliveryData>("delivery", Number(id));
+    const doc = await getDocument<DeliveryData>("delivery", Number(id));
     if (!doc) notFound();
 
     return (
@@ -25,7 +25,7 @@ export default async function EditDeliveryNotePage({
             key={`${doc.id}-${doc.updatedAt}`}
             id={doc.id}
             initial={doc.data}
-            settings={getSettings()}
+            settings={await getSettings()}
             justSaved={saved === "1"}
         />
     );

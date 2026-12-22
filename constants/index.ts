@@ -7,10 +7,11 @@ export const siteConfig = {
     phone: "+234 708 257 2380, +234 818 518 0269",
     phones: ["+234 708 257 2380", "+234 818 518 0269"],
     address: "5 Road 4, Eliminigwe Port Harcourt , Nigeria",
-    registration: "RC 1234567",
+    // The company's real RC number, e.g. "RC 1234567". Left out of the footer while empty.
+    registration: "",
     year: new Date().getFullYear(),
     // Public address of the live site, used for share previews and search data.
-    url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.sheri4globalservice.com",
+    url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://sheri4globalservice.vercel.app",
 };
 
 export const siteDescription =
