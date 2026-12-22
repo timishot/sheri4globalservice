@@ -7,7 +7,8 @@ export function proxy(request: NextRequest) {
     const host = request.headers.get("host") ?? "";
     const { pathname } = request.nextUrl;
 
-    if (host.startsWith("admin.") && !pathname.startsWith("/admin")) {
+    const inAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
+    if (host.startsWith("admin.") && !inAdmin) {
         const url = request.nextUrl.clone();
         url.pathname = pathname === "/" ? "/admin" : `/admin${pathname}`;
         return NextResponse.rewrite(url);
@@ -17,5 +18,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
     // Skip Next internals and static files.
-    matcher: ["/((?!_next/|assets/|favicon.ico|icon.svg|apple-icon.png).*)"],
+    matcher: ["/((?!_next/|assets/|favicon.ico|icon.svg|apple-icon.png|admin-sw.js|admin-offline.html).*)"],
 };

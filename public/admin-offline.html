@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0a1f3d">
+    <title>Offline | Back Office</title>
+    <style>
+        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+               background: #0a1f3d; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; }
+        main { padding: 32px; max-width: 320px; }
+        img { width: 96px; height: 96px; }
+        h1 { font-size: 22px; margin: 24px 0 8px; }
+        p { color: rgba(255,255,255,.75); line-height: 1.5; margin: 0 0 28px; }
+        button { background: #f2a516; color: #0a1f3d; border: 0; border-radius: 6px; padding: 14px 28px;
+                 font-weight: 700; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+<main>
+    <img src="/assets/icons/admin-192.png" alt="">
+    <h1>You're offline</h1>
+    <p>The back office needs an internet connection to load your invoices and delivery notes.</p>
+    <button onclick="location.reload()">Try again</button>
+</main>
+</body>
+</html>

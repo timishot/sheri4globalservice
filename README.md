@@ -58,6 +58,17 @@ Requests whose host starts with `admin.` are served from `/admin` automatically
 to the reverse proxy / HTTPS certificate. Make sure the proxy forwards the
 original `Host` and sets `X-Forwarded-For` (used to limit failed logins).
 
+### Install on an Android phone
+
+The admin area is an installable web app (PWA); the public website is not.
+Once the site is live over HTTPS, open `https://yourdomain.com/admin` (or
+`https://admin.yourdomain.com`) in Chrome on the phone, sign in, then use the
+⋮ menu → **Install app** / **Add to Home screen**. It opens full-screen as
+"Back Office", with shortcuts for a new invoice or delivery note (long-press the
+icon). Nothing is stored on the phone: without internet it shows an offline
+screen. Files: `app/admin/manifest.webmanifest/route.ts`, `public/admin-sw.js`,
+`public/admin-offline.html`, icons in `public/assets/icons/`.
+
 ### Backups
 
 All documents and settings live in one file: `data/admin.sqlite` (or
